@@ -53,7 +53,7 @@ RESEARCH = [
 
 PROFESSOR = {
     "name": "Jong-Kyu Park",
-    "role": "Professor · Department of Nuclear Engineering, Seoul National University",
+    "affiliation": "Department of Nuclear Engineering, Seoul National University",
     "bio": (
         "Jong-Kyu Park studies magnetic confinement fusion, with a focus on three-dimensional plasma physics, "
         "neoclassical transport, and the optimization of tokamaks and stellarators. His work develops theory "
@@ -61,11 +61,16 @@ PROFESSOR = {
         "He earned his Ph.D. in Astrophysical Sciences from Princeton University and worked at "
         "Princeton Plasma Physics Laboratory before joining Seoul National University."
     ),
+    "education": [
+        ("Ph.D. in Astrophysical Sciences", "Princeton University", "2009"),
+        ("M.S. in Nuclear Engineering", "Seoul National University", "2002"),
+        ("B.S. in Nuclear Engineering", "Seoul National University", "2000"),
+    ],
     "email": "jkpark@snu.ac.kr",
     "source": "https://3dst.snu.ac.kr/professor/",
 }
 
-# Group labels follow the public lab roster. Individual interests are condensed for display.
+# Group labels follow the public lab roster. A member or alumnus may add a photo filename.
 PEOPLE_GROUPS = [
     {
         "title": "Postdoctoral researchers",

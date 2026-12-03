@@ -1,5 +1,6 @@
 from datetime import date
 from html import escape
+from urllib.parse import quote
 
 from content import ALUMNI, NEWS, PEOPLE_GROUPS, PROFESSOR, PUBLICATIONS, RESEARCH
 
@@ -71,13 +72,18 @@ def people_grid(people, name_level):
         name = escape(person["name"])
         role = person.get("role")
         interest = person.get("interest")
+        photo = quote(person.get("photo") or "placeholder.webp", safe="")
         role_text = f'<p class="person-role">{escape(role)}</p>' if role else ""
         interest_text = f'<p class="person-interest">{escape(interest)}</p>' if interest else ""
         cards.append(f"""
         <li class="person">
-          <h{name_level}>{name}</h{name_level}>
-          {role_text}
-          {interest_text}
+          <img class="person-photo" src="../assets/portraits/{photo}" width="540" height="405"
+               alt="" loading="lazy" decoding="async">
+          <div class="person-copy">
+            <h{name_level}>{name}</h{name_level}>
+            {role_text}
+            {interest_text}
+          </div>
         </li>
         """)
     return '<ul class="people-grid">' + "".join(cards) + "</ul>"
@@ -85,7 +91,13 @@ def people_grid(people, name_level):
 
 def people_page():
     description = "Meet the researchers advancing three-dimensional plasma physics at 3DST."
-    anchors = [("professor", "Professor"), ("members", "Members"), ("alumni", "Alumni")]
+    anchors = [("members", "Members"), ("alumni", "Alumni")]
+    all_people = [person for group in PEOPLE_GROUPS for person in group["people"]] + ALUMNI
+    photo_note = (
+        '<p class="roster-note">A sample image marks profiles without a photo.</p>'
+        if any(not person.get("photo") for person in all_people)
+        else ""
+    )
     groups = "".join(
         f"""
         <div class="people-group">
@@ -96,22 +108,19 @@ def people_page():
         for group in PEOPLE_GROUPS
     )
     content = f"""
-    {anchor_nav('People sections', anchors)}
     <div class="section-stack">
-      <section class="page-section" id="professor" aria-labelledby="professor-title">
-        <h2 id="professor-title">Professor</h2>
-        <article class="professor-card">
-          <h3>{escape(PROFESSOR['name'])}</h3>
-          <p class="person-role">{escape(PROFESSOR['role'])}</p>
-          <p>{escape(PROFESSOR['bio'])}</p>
-          <div class="contact-links">
-            {contact_link(PROFESSOR['email'])}
-            <a class="text-link" href="{escape(PROFESSOR['source'])}">University profile</a>
-          </div>
-        </article>
+      <section class="professor-teaser" id="professor" aria-labelledby="professor-title">
+        <div>
+          <p class="eyebrow">Professor</p>
+          <h2 id="professor-title">{escape(PROFESSOR['name'])}</h2>
+          <p>{escape(PROFESSOR['affiliation'])}</p>
+        </div>
+        <a class="text-link" href="../professor/">View professor profile</a>
       </section>
       <section class="page-section" id="members" aria-labelledby="members-title">
+        {anchor_nav('Roster sections', anchors)}
         <h2 id="members-title">Members</h2>
+        {photo_note}
         {groups}
       </section>
       <section class="page-section" id="alumni" aria-labelledby="alumni-title">
@@ -121,6 +130,34 @@ def people_page():
     </div>
     """
     return description, intro("People", "Laboratory team", description) + body(content)
+
+
+def professor_page():
+    description = f"Professor {PROFESSOR['name']} studies magnetic confinement fusion at Seoul National University."
+    education = "".join(
+        f'<li><strong>{escape(degree)}</strong><p>{escape(institution)} · {escape(year)}</p></li>'
+        for degree, institution, year in PROFESSOR["education"]
+    )
+    content = f"""
+    <nav class="anchor-nav" aria-label="People">
+      <a href="../people/#members">Back to the lab roster</a>
+    </nav>
+    <div class="professor-layout">
+      <section class="page-section" aria-labelledby="professor-research">
+        <h2 id="professor-research">Research</h2>
+        <p class="professor-bio">{escape(PROFESSOR['bio'])}</p>
+        <div class="contact-links">
+          {contact_link(PROFESSOR['email'])}
+          <a class="text-link" href="{escape(PROFESSOR['source'])}">University profile</a>
+        </div>
+      </section>
+      <section class="page-section" aria-labelledby="professor-education">
+        <h2 id="professor-education">Education</h2>
+        <ul class="professor-education">{education}</ul>
+      </section>
+    </div>
+    """
+    return description, intro(PROFESSOR["name"], "Professor", PROFESSOR["affiliation"]) + body(content)
 
 
 def publication_card(number, publication):
@@ -215,6 +252,7 @@ def contact_page():
 SECTIONS = [
     ("research", "Research", *research_page()),
     ("people", "People", *people_page()),
+    ("professor", "Professor Jong-Kyu Park", *professor_page()),
     ("publications", "Publications", *publications_page()),
     ("news", "News", *news_page()),
     ("contact", "Contact", *contact_page()),

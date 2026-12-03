@@ -21,6 +21,8 @@ def header(prefix, page):
     links = []
     for slug, label in NAVIGATION:
         current = ' aria-current="page"' if page == slug else ""
+        if page == "professor" and slug == "people":
+            current = ' aria-current="location"'
         style = ' class="nav-contact"' if slug == "contact" else ""
         links.append(f'<a href="{prefix}{slug}/"{style}{current}>{label}</a>')
 
@@ -125,9 +127,14 @@ def home():
           <a class="primary-button" href="./research/">Explore our research</a>
         </div>
         <figure class="hero-figure">
-          <img src="./assets/hero.webp" width="1280" height="940" fetchpriority="high"
-               alt="Twisting flux surfaces shown as a luminous three-dimensional mesh">
-          <figcaption>Conceptual visualization of a stellarator magnetic surface</figcaption>
+          <video class="hero-video" width="960" height="540" controls loop muted playsinline preload="none"
+                 poster="./assets/lab-hero-poster.webp" aria-labelledby="hero-video-caption">
+            <source src="./assets/lab-hero.mp4" type="video/mp4">
+          </video>
+          <figcaption>
+            <span id="hero-video-caption">Stellarator cutaway animation</span>
+            <a href="./assets/lab-hero.mp4">Open video</a>
+          </figcaption>
         </figure>
       </div>
     </section>

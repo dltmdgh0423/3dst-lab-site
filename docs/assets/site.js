@@ -35,6 +35,24 @@ if (menu && nav) {
   syncMenu();
 }
 
+const heroVideo = document.querySelector(".hero-video");
+
+if (heroVideo) {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (!reducedMotion.matches && !navigator.connection?.saveData) {
+    heroVideo.play().catch(() => {
+      // Native playback controls are available when autoplay is blocked.
+    });
+  }
+
+  reducedMotion.addEventListener("change", (event) => {
+    if (event.matches) {
+      heroVideo.pause();
+    }
+  });
+}
+
 const search = document.querySelector("[data-publication-search]");
 const publicationForm = document.querySelector("[data-publication-form]");
 
